@@ -1,25 +1,15 @@
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for
 from datetime import datetime
+from utils import calcular_valor, conectar
+
 
 app = Flask(__name__)
 
-def calcular_valor(bolsa, num_modalidades, desconto):
-    if bolsa == 1:
-        return 0
-    desconto = desconto or 0
-    if num_modalidades == 2:
-        return 300 - desconto
-    else:
-        return 200 - desconto
-
-
 @app.route('/atletas')
 def listar_atletas():
-    conexao = sqlite3.connect('banco.db')
-    conexao.execute("PRAGMA foreign_keys = ON")
-    conexao.row_factory = sqlite3.Row
-
+    
+    conexao = conectar()
     cursor = conexao.cursor()
 
     cursor.execute("""SELECT atletas.*, categorias.nome AS nome_categoria
@@ -33,10 +23,8 @@ def listar_atletas():
 
 @app.route('/atletas/<int:id>')
 def ficha_atleta(id):
-    conexao = sqlite3.connect('banco.db')
-    conexao.execute("PRAGMA foreign_keys = ON")
-    conexao.row_factory = sqlite3.Row
     
+    conexao = conectar()
     cursor = conexao.cursor()
     cursor.execute("""SELECT atletas.* , categorias.nome AS nome_categoria
                     FROM atletas
@@ -67,10 +55,8 @@ def ficha_atleta(id):
 
 @app.route('/atletas/<int:id>/alterar_status', methods = ['POST'])
 def alterar_status_atleta(id):
-    conexao = sqlite3.connect('banco.db')
-    conexao.execute("PRAGMA foreign_keys = ON")
-    conexao.row_factory = sqlite3.Row
-        
+
+    conexao = conectar()    
     cursor = conexao.cursor()
 
     cursor.execute("SELECT status FROM atletas WHERE id = ?", (id,))
@@ -88,9 +74,7 @@ def alterar_status_atleta(id):
 @app.route('/atletas/<int:id>/editar', methods = ['GET', 'POST'])
 def editar_atleta(id):
     if request.method == 'POST':
-        conexao = sqlite3.connect('banco.db')
-        conexao.execute("PRAGMA foreign_keys = ON")
-        conexao.row_factory = sqlite3.Row
+        conexao = conectar()
         cursor = conexao.cursor()
         
         nome = request.form['nome']
@@ -125,9 +109,7 @@ def editar_atleta(id):
         return redirect(url_for('ficha_atleta', id=id))
 
     else:
-        conexao = sqlite3.connect('banco.db')
-        conexao.execute("PRAGMA foreign_keys = ON")
-        conexao.row_factory = sqlite3.Row
+        conexao = conectar()
         cursor = conexao.cursor()
         cursor.execute("""SELECT atletas.*, categorias.nome AS nome_categoria
                     FROM atletas
@@ -149,9 +131,7 @@ def editar_atleta(id):
 def novo_atleta():
     
     if request.method == 'POST':
-        conexao = sqlite3.connect('banco.db')
-        conexao.execute("PRAGMA foreign_keys = ON")
-        conexao.row_factory = sqlite3.Row
+        conexao = conectar()
         cursor = conexao.cursor()
         
 
@@ -234,9 +214,7 @@ def pagamentos():
 
     sql += " ORDER BY mes_referencia DESC"
 
-    conexao = sqlite3.connect('banco.db')
-    conexao.execute("PRAGMA foreign_keys = ON")
-    conexao.row_factory = sqlite3.Row
+    conexao = conectar()
     cursor = conexao.cursor()
 
     cursor.execute(sql, params)
@@ -268,9 +246,7 @@ def pagamentos():
 @app.route('/pagamentos/<int:id>/pagar', methods = ['POST'])
 def marcar_pago(id):
 
-    conexao = sqlite3.connect('banco.db')
-    conexao.execute("PRAGMA foreign_keys = ON")
-    conexao.row_factory = sqlite3.Row
+    conexao = conectar()
     cursor = conexao.cursor()
     cursor.execute("UPDATE pagamentos SET status = 'pago' WHERE id = ?", (id,))
 
@@ -281,9 +257,7 @@ def marcar_pago(id):
 
 @app.route('/pagamentos/gerar', methods = ['POST'])
 def gerar_cobranca():
-    conexao = sqlite3.connect('banco.db')
-    conexao.execute("PRAGMA foreign_keys = ON")
-    conexao.row_factory = sqlite3.Row
+    conexao = conectar()
     cursor = conexao.cursor()
 
 
