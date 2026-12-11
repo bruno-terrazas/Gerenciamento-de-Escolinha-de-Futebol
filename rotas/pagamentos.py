@@ -18,10 +18,12 @@ def listar_pagamentos():
     where = []
     params = []
 
-    if mes and ano:
-        mes_referencia = f'{ano}-{mes.zfill(2)}'
-        where.append("pagamentos.mes_referencia = ?")
-        params.append(mes_referencia)
+    if mes or ano:
+        parte_ano = ano or '%'
+        mes_referencia = mes.zfill(2) if mes else '%'
+        padrao = f'{parte_ano}-{mes_referencia}'
+        where.append("pagamentos.mes_referencia LIKE ?")
+        params.append(padrao)
 
     if categoria_id:
         where.append("atletas.categoria_id = ?")
@@ -83,19 +85,19 @@ def gerar_cobranca():
     ano = request.form['ano']
     mes_referencia = f'{ano}-{mes.zfill(2)}'
 
-    cursor.execute("SELECT * FROM atletas WHERE status = 'ativo'")
+    cursor.execute("SELECT * FROM atletas WHERE status = 'ativo' AND bolsa = 0")
     atletas = cursor.fetchall()
 
     for atleta in atletas:
         cursor.execute("""SELECT * FROM relacao_atletas 
-                        WHERE atleta_id = ?""", (atleta['id'],))
+                        WHERE atleta_id = ? """, (atleta['id'],))
         modalidades = cursor.fetchall()
         num_modalidades = len(modalidades)
 
         valor = calcular_valor(atleta['bolsa'], num_modalidades, atleta['desconto']) 
 
         cursor.execute("""SELECT id FROM pagamentos
-                        WHERE atleta_id = ? AND mes_referencia = ? AND tipo = 'mensalidade'""", (atleta['id'], mes_referencia))
+                        WHERE atleta_id = ? AND mes_referencia = ? AND tipo = 'mensalidade' """, (atleta['id'], mes_referencia))
         ja_existe = cursor.fetchone()
 
         if not ja_existe:

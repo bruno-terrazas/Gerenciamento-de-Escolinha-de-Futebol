@@ -295,7 +295,7 @@
                             </select>
                         </div>
                     </div>
-                    <p class="dica">Para filtrar por data, preencha mês e ano juntos.</p>
+                    <p class="dica">Preencha mês, ano ou os dois. Sem nenhum, mostra todos os períodos.</p>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary">Buscar</button>
                         <a href="/pagamentos" class="btn btn-ghost">Limpar filtros</a>
@@ -372,7 +372,10 @@
         <div class="card-title">
             <div>
                 Pagamentos:
-                {% if mes and ano %}{{ meses.get(mes, mes) }} / {{ ano }}{% else %}todos os meses{% endif %}
+                {% if mes and ano %}{{ meses.get(mes, mes) }} / {{ ano }}
+                {% elif mes %}{{ meses.get(mes, mes) }} (todos os anos)
+                {% elif ano %}ano {{ ano }}
+                {% else %}todos os meses{% endif %}
                 ·
                 {% if ns.nome_categoria %}{{ ns.nome_categoria }}{% else %}todas as categorias{% endif %}
             </div>

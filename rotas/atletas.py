@@ -169,10 +169,11 @@ def novo_atleta():
 
         valor = calcular_valor(bolsa, num_modalidades, desconto)
 
-        cursor.execute("""INSERT INTO pagamentos
-                        (atleta_id, mes_referencia, tipo, valor, status)
-                        VALUES(?, ?, ?, ?, ?)""",
-                       (atleta_id, mes_referencia, 'mensalidade', valor, 'pendente'))
+        if bolsa == 0:
+            cursor.execute("""INSERT INTO pagamentos
+                            (atleta_id, mes_referencia, tipo, valor, status)
+                            VALUES(?, ?, ?, ?, ?)""",
+                           (atleta_id, mes_referencia, 'mensalidade', valor, 'pendente'))
         cursor.execute("""INSERT INTO pagamentos
                         (atleta_id, mes_referencia, tipo, valor, status)
                         VALUES(?, ?, ?, ?, ?)""",
