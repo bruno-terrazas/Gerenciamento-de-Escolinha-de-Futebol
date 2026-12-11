@@ -91,12 +91,19 @@ def editar_atleta(id):
         bolsa = 1 if request.form.get('bolsa') else 0
         equipe = 1 if request.form.get('equipe') else 0
         modalidades = request.form.getlist('modalidades')
-
-        cursor.execute("""UPDATE atletas
-                        SET nome = ?, data_nascimento = ?, cpf_atleta = ?, pai = ?, mae = ?, 
-                        cpf_responsavel = ?, endereco = ?, whats = ?, escola = ?, categoria_id = ?,
-                        bolsa = ?, desconto = ?, equipe = ? 
-                        WHERE id = ?""", (nome, data_nascimento, cpf_atleta, pai, mae, cpf_responsavel, endereco, whats, escola, categoria_id, bolsa, desconto, equipe, id,))
+        try:
+            cursor.execute("""UPDATE atletas
+                            SET nome = ?, data_nascimento = ?, cpf_atleta = ?, pai = ?, mae = ?, 
+                            cpf_responsavel = ?, endereco = ?, whats = ?, escola = ?, categoria_id = ?,
+                            bolsa = ?, desconto = ?, equipe = ? 
+                            WHERE id = ?""", (nome, data_nascimento, cpf_atleta, pai, mae, cpf_responsavel, endereco, whats, escola, categoria_id, bolsa, desconto, equipe, id,))
+        except sqlite3.IntegrityError as e :
+                    if 'atletas.cpf_atleta' in str(e):
+                        conexao.close()
+                        return render_template('editar_atleta.html',erro = "CPF já cadastrado!", dados = request.form, modalidades_marcadas = request.form.getlist('modalidades'), atleta_id = id)
+                    raise
+        
+        
         cursor.execute(""" DELETE FROM relacao_atletas
                         WHERE atleta_id = ?""", (id,))
 
@@ -161,7 +168,7 @@ def novo_atleta():
         except sqlite3.IntegrityError as e :
             if 'atletas.cpf_atleta' in str(e):
                 conexao.close()
-                return render_template('novo_atleta.html',erro = "Cpf ja cadastrado!", dados = request.form, modalidades_marcadas = request.form.getlist('modalidades'))
+                return render_template('novo_atleta.html',erro = "CPF já cadastrado!", dados = request.form, modalidades_marcadas = request.form.getlist('modalidades'))
             raise
          
         

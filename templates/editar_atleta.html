@@ -1,9 +1,17 @@
+{# Caminho normal (GET): vem 'atleta' e 'modalidades' do banco.
+   Caminho do erro (POST com CPF repetido): vem 'dados', 'modalidades_marcadas', 'atleta_id' e 'erro'. #}
+{%- set d = dados if dados is defined else atleta -%}
+{%- set id_atleta = atleta['id'] if atleta else atleta_id -%}
+{%- set cat = d['categoria_id'] | string -%}
+{%- set ids = modalidades_marcadas if modalidades_marcadas is defined else (modalidades | map(attribute='modalidade_id') | map('string') | list) -%}
+{%- set tem_bolsa = ('bolsa' in dados) if dados is defined else (atleta['bolsa'] == 1) -%}
+{%- set tem_equipe = ('equipe' in dados) if dados is defined else (atleta['equipe'] == 1) -%}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar {{ atleta['nome'] }} — Escolinha ABC</title>
+    <title>Editar {{ d['nome'] }} — Escolinha ABC</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -46,6 +54,17 @@
         .page-header { margin-bottom: 2rem; }
         .page-header h1 { font-size: 1.5rem; font-weight: 700; }
         .page-header p { margin-top: .25rem; font-size: .875rem; color: #64748b; }
+
+        .alerta-erro {
+            background: #fee2e2;
+            border: 1.5px solid #fca5a5;
+            color: #b91c1c;
+            border-radius: 8px;
+            padding: .85rem 1.1rem;
+            margin-bottom: 1.25rem;
+            font-size: .9rem;
+            font-weight: 600;
+        }
 
         .card {
             background: #fff;
@@ -101,6 +120,10 @@
             border-color: #3b82f6;
             background: #fff;
         }
+        input.invalido {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
 
         .check-group { display: flex; flex-direction: column; gap: .5rem; padding-top: .2rem; }
         .check-item { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
@@ -142,10 +165,14 @@
 
     <div class="page-header">
         <h1>Editar atleta</h1>
-        <p>Alterando dados de <strong>{{ atleta['nome'] }}</strong></p>
+        <p>Alterando dados de <strong>{{ d['nome'] }}</strong></p>
     </div>
 
-    <form action="/atletas/{{ atleta['id'] }}/editar" method="POST">
+    {% if erro %}
+    <div class="alerta-erro" role="alert">{{ erro }}</div>
+    {% endif %}
+
+    <form action="/atletas/{{ id_atleta }}/editar" method="POST">
 
         <!-- Dados pessoais -->
         <div class="card">
@@ -154,17 +181,18 @@
                 <div class="field full">
                     <label for="nome">Nome completo *</label>
                     <input type="text" id="nome" name="nome"
-                           value="{{ atleta['nome'] }}" required>
+                           value="{{ d['nome'] }}" required>
                 </div>
                 <div class="field">
                     <label for="data_nascimento">Data de nascimento *</label>
                     <input type="date" id="data_nascimento" name="data_nascimento"
-                           value="{{ atleta['data_nascimento'] }}" required>
+                           value="{{ d['data_nascimento'] }}" required>
                 </div>
                 <div class="field">
                     <label for="cpf_atleta">CPF do atleta *</label>
                     <input type="text" id="cpf_atleta" name="cpf_atleta"
-                           value="{{ atleta['cpf_atleta'] }}" required>
+                           value="{{ d['cpf_atleta'] }}" required
+                           class="{{ 'invalido' if erro else '' }}">
                 </div>
             </div>
         </div>
@@ -176,17 +204,17 @@
                 <div class="field">
                     <label for="pai">Nome do pai *</label>
                     <input type="text" id="pai" name="pai"
-                           value="{{ atleta['pai'] }}" required>
+                           value="{{ d['pai'] }}" required>
                 </div>
                 <div class="field">
                     <label for="mae">Nome da mãe *</label>
                     <input type="text" id="mae" name="mae"
-                           value="{{ atleta['mae'] }}" required>
+                           value="{{ d['mae'] }}" required>
                 </div>
                 <div class="field full">
                     <label for="cpf_responsavel">CPF do responsável *</label>
                     <input type="text" id="cpf_responsavel" name="cpf_responsavel"
-                           value="{{ atleta['cpf_responsavel'] }}" required>
+                           value="{{ d['cpf_responsavel'] }}" required>
                 </div>
             </div>
         </div>
@@ -198,17 +226,17 @@
                 <div class="field">
                     <label for="whats">WhatsApp *</label>
                     <input type="tel" id="whats" name="whats"
-                           value="{{ atleta['whats'] }}" required>
+                           value="{{ d['whats'] }}" required>
                 </div>
                 <div class="field">
                     <label for="escola">Escola *</label>
                     <input type="text" id="escola" name="escola"
-                           value="{{ atleta['escola'] }}" required>
+                           value="{{ d['escola'] }}" required>
                 </div>
                 <div class="field full">
                     <label for="endereco">Endereço *</label>
                     <input type="text" id="endereco" name="endereco"
-                           value="{{ atleta['endereco'] }}" required>
+                           value="{{ d['endereco'] }}" required>
                 </div>
             </div>
         </div>
@@ -220,25 +248,24 @@
                 <div class="field">
                     <label for="categoria_id">Categoria *</label>
                     <select id="categoria_id" name="categoria_id" required>
-                        <option value="1" {{ 'selected' if atleta['categoria_id'] == 1 else '' }}>Sub-9</option>
-                        <option value="2" {{ 'selected' if atleta['categoria_id'] == 2 else '' }}>Sub-11</option>
-                        <option value="3" {{ 'selected' if atleta['categoria_id'] == 3 else '' }}>Sub-13</option>
-                        <option value="4" {{ 'selected' if atleta['categoria_id'] == 4 else '' }}>Sub-15</option>
-                        <option value="5" {{ 'selected' if atleta['categoria_id'] == 5 else '' }}>Sub-17</option>
+                        <option value="1" {{ 'selected' if cat == '1' else '' }}>Sub-9</option>
+                        <option value="2" {{ 'selected' if cat == '2' else '' }}>Sub-11</option>
+                        <option value="3" {{ 'selected' if cat == '3' else '' }}>Sub-13</option>
+                        <option value="4" {{ 'selected' if cat == '4' else '' }}>Sub-15</option>
+                        <option value="5" {{ 'selected' if cat == '5' else '' }}>Sub-17</option>
                     </select>
                 </div>
                 <div class="field">
                     <label>Modalidades *</label>
                     <div class="check-group">
-                        {% set ids = modalidades | map(attribute='modalidade_id') | list %}
                         <label class="check-item">
                             <input type="checkbox" name="modalidades" value="1"
-                                {{ 'checked' if 1 in ids else '' }}>
+                                {{ 'checked' if '1' in ids else '' }}>
                             <span>Futsal</span>
                         </label>
                         <label class="check-item">
                             <input type="checkbox" name="modalidades" value="2"
-                                {{ 'checked' if 2 in ids else '' }}>
+                                {{ 'checked' if '2' in ids else '' }}>
                             <span>Futebol de campo</span>
                         </label>
                     </div>
@@ -253,7 +280,7 @@
                 <div class="field">
                     <label for="desconto">Desconto (R$)</label>
                     <input type="number" id="desconto" name="desconto"
-                           value="{{ atleta['desconto'] if atleta['desconto'] else 0 }}"
+                           value="{{ d['desconto'] if d['desconto'] else 0 }}"
                            min="0" step="0.01">
                 </div>
                 <div class="field">
@@ -261,7 +288,7 @@
                     <div class="check-group">
                         <label class="check-item">
                             <input type="checkbox" name="bolsa" value="1"
-                                {{ 'checked' if atleta['bolsa'] == 1 else '' }}>
+                                {{ 'checked' if tem_bolsa else '' }}>
                             <span>Atleta tem bolsa</span>
                         </label>
                     </div>
@@ -271,7 +298,7 @@
                     <div class="check-group">
                         <label class="check-item">
                             <input type="checkbox" name="equipe" value="1"
-                                {{ 'checked' if atleta['equipe'] == 1 else '' }}>
+                                {{ 'checked' if tem_equipe else '' }}>
                             <span>Participa dos jogos</span>
                         </label>
                     </div>
@@ -280,7 +307,7 @@
         </div>
 
         <div class="actions">
-            <a href="/atletas/{{ atleta['id'] }}" class="btn btn-ghost">Cancelar</a>
+            <a href="/atletas/{{ id_atleta }}" class="btn btn-ghost">Cancelar</a>
             <button type="submit" class="btn btn-primary">Salvar alterações</button>
         </div>
 
