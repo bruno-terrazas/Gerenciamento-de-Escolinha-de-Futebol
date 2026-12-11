@@ -58,6 +58,17 @@
             color: #64748b;
         }
 
+        .alerta-erro {
+            background: #fee2e2;
+            border: 1.5px solid #fca5a5;
+            color: #b91c1c;
+            border-radius: 8px;
+            padding: .85rem 1.1rem;
+            margin-bottom: 1.25rem;
+            font-size: .9rem;
+            font-weight: 600;
+        }
+
         .card {
             background: #fff;
             border-radius: 10px;
@@ -94,6 +105,11 @@
             letter-spacing: .5px;
         }
 
+        .dica {
+            font-size: .75rem;
+            color: #94a3b8;
+        }
+
         input[type="text"],
         input[type="date"],
         input[type="number"],
@@ -112,6 +128,10 @@
         input:focus, select:focus {
             border-color: #3b82f6;
             background: #fff;
+        }
+        input.invalido {
+            border-color: #dc2626;
+            background: #fef2f2;
         }
 
         .check-group {
@@ -172,12 +192,20 @@
     <a href="/pagamentos">Pagamentos</a>
 </nav>
 
+{# d guarda os dados digitados (ou um dicionário vazio na primeira visita) #}
+{% set d = dados or {} %}
+{% set marcadas = modalidades_marcadas or [] %}
+
 <div class="page">
 
     <div class="page-header">
         <h1>Cadastrar atleta</h1>
         <p>Preencha os dados do novo atleta. Campos obrigatórios marcados com *</p>
     </div>
+
+    {% if erro %}
+    <div class="alerta-erro" role="alert">{{ erro }}</div>
+    {% endif %}
 
     <form action="/atletas/novo" method="POST">
 
@@ -187,15 +215,19 @@
             <div class="card-body">
                 <div class="field full">
                     <label for="nome">Nome completo *</label>
-                    <input type="text" id="nome" name="nome" required placeholder="Nome do atleta">
+                    <input type="text" id="nome" name="nome" required placeholder="Nome do atleta"
+                           value="{{ d.nome or '' }}">
                 </div>
                 <div class="field">
                     <label for="data_nascimento">Data de nascimento *</label>
-                    <input type="date" id="data_nascimento" name="data_nascimento" required>
+                    <input type="date" id="data_nascimento" name="data_nascimento" required
+                           value="{{ d.data_nascimento or '' }}">
                 </div>
                 <div class="field">
                     <label for="cpf_atleta">CPF do atleta *</label>
-                    <input type="text" id="cpf_atleta" name="cpf_atleta" required placeholder="000.000.000-00">
+                    <input type="text" id="cpf_atleta" name="cpf_atleta" required placeholder="000.000.000-00"
+                           value="{{ d.cpf_atleta or '' }}"
+                           class="{{ 'invalido' if erro else '' }}">
                 </div>
             </div>
         </div>
@@ -206,15 +238,18 @@
             <div class="card-body">
                 <div class="field">
                     <label for="pai">Nome do pai *</label>
-                    <input type="text" id="pai" name="pai" required placeholder="Nome do pai">
+                    <input type="text" id="pai" name="pai" required placeholder="Nome do pai"
+                           value="{{ d.pai or '' }}">
                 </div>
                 <div class="field">
                     <label for="mae">Nome da mãe *</label>
-                    <input type="text" id="mae" name="mae" required placeholder="Nome da mãe">
+                    <input type="text" id="mae" name="mae" required placeholder="Nome da mãe"
+                           value="{{ d.mae or '' }}">
                 </div>
                 <div class="field full">
                     <label for="cpf_responsavel">CPF do responsável *</label>
-                    <input type="text" id="cpf_responsavel" name="cpf_responsavel" required placeholder="CPF de quem assina o contrato">
+                    <input type="text" id="cpf_responsavel" name="cpf_responsavel" required placeholder="CPF de quem assina o contrato"
+                           value="{{ d.cpf_responsavel or '' }}">
                 </div>
             </div>
         </div>
@@ -225,15 +260,18 @@
             <div class="card-body">
                 <div class="field">
                     <label for="whats">WhatsApp *</label>
-                    <input type="tel" id="whats" name="whats" required placeholder="(67) 99999-9999">
+                    <input type="tel" id="whats" name="whats" required placeholder="(67) 99999-9999"
+                           value="{{ d.whats or '' }}">
                 </div>
                 <div class="field">
                     <label for="escola">Escola *</label>
-                    <input type="text" id="escola" name="escola" required placeholder="Nome da escola">
+                    <input type="text" id="escola" name="escola" required placeholder="Nome da escola"
+                           value="{{ d.escola or '' }}">
                 </div>
                 <div class="field full">
                     <label for="endereco">Endereço *</label>
-                    <input type="text" id="endereco" name="endereco" required placeholder="Rua, número, bairro">
+                    <input type="text" id="endereco" name="endereco" required placeholder="Rua, número, bairro"
+                           value="{{ d.endereco or '' }}">
                 </div>
             </div>
         </div>
@@ -245,23 +283,25 @@
                 <div class="field">
                     <label for="categoria_id">Categoria *</label>
                     <select id="categoria_id" name="categoria_id" required>
-                        <option value="" disabled selected>Selecione...</option>
-                        <option value="1">Sub-9</option>
-                        <option value="2">Sub-11</option>
-                        <option value="3">Sub-13</option>
-                        <option value="4">Sub-15</option>
-                        <option value="5">Sub-17</option>
+                        <option value="" disabled {{ 'selected' if not d.categoria_id else '' }}>Selecione...</option>
+                        <option value="1" {{ 'selected' if d.categoria_id == '1' else '' }}>Sub-9</option>
+                        <option value="2" {{ 'selected' if d.categoria_id == '2' else '' }}>Sub-11</option>
+                        <option value="3" {{ 'selected' if d.categoria_id == '3' else '' }}>Sub-13</option>
+                        <option value="4" {{ 'selected' if d.categoria_id == '4' else '' }}>Sub-15</option>
+                        <option value="5" {{ 'selected' if d.categoria_id == '5' else '' }}>Sub-17</option>
                     </select>
                 </div>
                 <div class="field">
                     <label>Modalidades *</label>
                     <div class="check-group">
                         <label class="check-item">
-                            <input type="checkbox" name="modalidades" value="1">
+                            <input type="checkbox" name="modalidades" value="1"
+                                   {{ 'checked' if '1' in marcadas else '' }}>
                             <span>Futsal</span>
                         </label>
                         <label class="check-item">
-                            <input type="checkbox" name="modalidades" value="2">
+                            <input type="checkbox" name="modalidades" value="2"
+                                   {{ 'checked' if '2' in marcadas else '' }}>
                             <span>Futebol de campo</span>
                         </label>
                     </div>
@@ -272,16 +312,24 @@
         <!-- Financeiro -->
         <div class="card">
             <div class="card-title">Financeiro</div>
-            <div class="card-body triple">
+            <div class="card-body">
                 <div class="field">
-                    <label for="desconto">Desconto (R$)</label>
-                    <input type="number" id="desconto" name="desconto" placeholder="0" min="0" step="0.01">
+                    <label for="desconto">Desconto na mensalidade (R$)</label>
+                    <input type="number" id="desconto" name="desconto" placeholder="0" min="0" step="0.01"
+                           value="{{ d.desconto or '' }}">
+                    <span class="dica">Vale todo mês.</span>
+                </div>
+                <div class="field">
+                    <label for="desconto_matricula">Desconto na matrícula (R$)</label>
+                    <input type="number" id="desconto_matricula" name="desconto_matricula" placeholder="0" min="0" step="0.01"
+                           value="{{ d.desconto_matricula or '' }}">
+                    <span class="dica">Vale só neste cadastro. Matrícula base: R$ 100. Colégio ABC: digite 50.</span>
                 </div>
                 <div class="field">
                     <label>Bolsa integral</label>
                     <div class="check-group">
                         <label class="check-item">
-                            <input type="checkbox" name="bolsa" value="1">
+                            <input type="checkbox" name="bolsa" value="1" {{ 'checked' if d.bolsa else '' }}>
                             <span>Atleta tem bolsa</span>
                         </label>
                     </div>
@@ -290,7 +338,7 @@
                     <label>Equipe</label>
                     <div class="check-group">
                         <label class="check-item">
-                            <input type="checkbox" name="equipe" value="1">
+                            <input type="checkbox" name="equipe" value="1" {{ 'checked' if d.equipe else '' }}>
                             <span>Participa dos jogos</span>
                         </label>
                     </div>

@@ -1,6 +1,7 @@
 from flask import render_template, request, redirect, url_for, Blueprint
 from datetime import datetime
 from utils import calcular_valor, conectar
+import sqlite3
 
 atletas_bp = Blueprint('atletas', __name__)
 
@@ -144,16 +145,26 @@ def novo_atleta():
         escola = request.form['escola']
         categoria_id = request.form['categoria_id']
         desconto = float(request.form.get('desconto') or '0')
+        desconto_matricula = float(request.form.get('desconto_matricula') or '0')
+        valor_matricula = max(0, 100 - desconto_matricula)
         bolsa = 1 if request.form.get('bolsa') else 0
         equipe = 1 if request.form.get('equipe') else 0
         status = 'ativo'
 
         modalidades = request.form.getlist('modalidades')
 
-        cursor.execute("""INSERT INTO atletas
-                        (nome, data_nascimento, cpf_atleta, pai, mae, cpf_responsavel, endereco, whats, escola, categoria_id, bolsa, desconto, equipe, status)
-                        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?)""",
-                        (nome, data_nascimento, cpf_atleta, pai, mae, cpf_responsavel, endereco, whats, escola, categoria_id, bolsa, desconto, equipe, status))
+        try:
+            cursor.execute("""INSERT INTO atletas
+                            (nome, data_nascimento, cpf_atleta, pai, mae, cpf_responsavel, endereco, whats, escola, categoria_id, bolsa, desconto, equipe, status)
+                            VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?)""",
+                            (nome, data_nascimento, cpf_atleta, pai, mae, cpf_responsavel, endereco, whats, escola, categoria_id, bolsa, desconto, equipe, status))
+        except sqlite3.IntegrityError as e :
+            if 'atletas.cpf_atleta' in str(e):
+                conexao.close()
+                return render_template('novo_atleta.html',erro = "Cpf ja cadastrado!", dados = request.form, modalidades_marcadas = request.form.getlist('modalidades'))
+            raise
+         
+        
         atleta_id = cursor.lastrowid
         for modalidades_id in modalidades:
             cursor.execute(""" INSERT INTO relacao_atletas
@@ -174,10 +185,11 @@ def novo_atleta():
                             (atleta_id, mes_referencia, tipo, valor, status)
                             VALUES(?, ?, ?, ?, ?)""",
                            (atleta_id, mes_referencia, 'mensalidade', valor, 'pendente'))
-        cursor.execute("""INSERT INTO pagamentos
-                        (atleta_id, mes_referencia, tipo, valor, status)
-                        VALUES(?, ?, ?, ?, ?)""",
-                       (atleta_id, mes_referencia, 'matricula', 100, 'pendente'))
+        if valor_matricula != 0:
+            cursor.execute("""INSERT INTO pagamentos
+                            (atleta_id, mes_referencia, tipo, valor, status)
+                            VALUES(?, ?, ?, ?, ?)""",
+                           (atleta_id, mes_referencia, 'matricula', valor_matricula, 'pendente'))
 
         conexao.commit()
         conexao.close()
