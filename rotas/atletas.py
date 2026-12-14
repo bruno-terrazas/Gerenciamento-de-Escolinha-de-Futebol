@@ -1,4 +1,4 @@
-from flask import render_template, request, redirect, url_for, Blueprint
+from flask import render_template, request, redirect, url_for, Blueprint, abort
 from datetime import datetime
 from utils import calcular_valor, conectar
 import sqlite3
@@ -25,13 +25,16 @@ def ficha_atleta(id):
     
     conexao = conectar()
     cursor = conexao.cursor()
+    
     cursor.execute("""SELECT atletas.* , categorias.nome AS nome_categoria
                     FROM atletas
                     JOIN categorias ON atletas.categoria_id = categorias.id
                     WHERE atletas.id = ?""", (id,))
-
+    
     atleta = cursor.fetchone()
-
+    if atleta is None:
+        conexao.close()
+        abort(404)
     cursor.execute("""SELECT modalidades.nome FROM relacao_atletas
                     JOIN modalidades ON relacao_atletas.modalidade_id = modalidades.id
                     WHERE relacao_atletas.atleta_id = ?""", (id,))
@@ -60,6 +63,9 @@ def alterar_status_atleta(id):
 
     cursor.execute("SELECT status FROM atletas WHERE id = ?", (id,))
     atleta = cursor.fetchone()
+    if atleta is None:
+        conexao.close()
+        abort(404)
 
     novo_status = 'inativo' if atleta['status'] == 'ativo' else 'ativo'
 
@@ -122,6 +128,9 @@ def editar_atleta(id):
                     JOIN categorias ON atletas.categoria_id = categorias.id
                     WHERE atletas.id = ?""", (id,))
         atleta = cursor.fetchone()
+        if atleta is None:
+            conexao.close()
+            abort(404)
 
         cursor.execute("""SELECT modalidades.nome, relacao_atletas.modalidade_id FROM relacao_atletas
                         JOIN modalidades ON modalidades.id = relacao_atletas.modalidade_id
