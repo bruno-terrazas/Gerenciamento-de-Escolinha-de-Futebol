@@ -6,9 +6,9 @@ def calcular_valor(bolsa, num_modalidades, desconto):
         return 0
     desconto = desconto or 0
     if num_modalidades == 2:
-        return 300 - desconto
+        return max(0, 300 - desconto)
     else:
-        return 200 - desconto
+        return max(0, 200 - desconto)
 
 def conectar():
     endereco = os.path.abspath(__file__)
