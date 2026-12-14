@@ -133,6 +133,12 @@
             border-color: #dc2626;
             background: #fef2f2;
         }
+        .check-group.invalido {
+            border: 1.5px solid #dc2626;
+            background: #fef2f2;
+            border-radius: 6px;
+            padding: .5rem .6rem;
+        }
 
         .check-group {
             display: flex;
@@ -227,7 +233,7 @@
                     <label for="cpf_atleta">CPF do atleta *</label>
                     <input type="text" id="cpf_atleta" name="cpf_atleta" required placeholder="000.000.000-00"
                            value="{{ d.cpf_atleta or '' }}"
-                           class="{{ 'invalido' if erro else '' }}">
+                           class="{{ 'invalido' if campo_erro == 'cpf_atleta' else '' }}">
                 </div>
             </div>
         </div>
@@ -293,7 +299,7 @@
                 </div>
                 <div class="field">
                     <label>Modalidades *</label>
-                    <div class="check-group">
+                    <div class="check-group {{ 'invalido' if campo_erro == 'modalidades' else '' }}">
                         <label class="check-item">
                             <input type="checkbox" name="modalidades" value="1"
                                    {{ 'checked' if '1' in marcadas else '' }}>

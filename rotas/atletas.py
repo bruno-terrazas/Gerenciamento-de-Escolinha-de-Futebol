@@ -97,6 +97,10 @@ def editar_atleta(id):
         bolsa = 1 if request.form.get('bolsa') else 0
         equipe = 1 if request.form.get('equipe') else 0
         modalidades = request.form.getlist('modalidades')
+
+        if not modalidades:
+            conexao.close()
+            return render_template('editar_atleta.html', erro="Escolha pelo menos uma modalidade!", dados=request.form, atleta_id = id, modalidades_marcadas = modalidades, campo_erro = 'modalidades')
         try:
             cursor.execute("""UPDATE atletas
                             SET nome = ?, data_nascimento = ?, cpf_atleta = ?, pai = ?, mae = ?, 
@@ -106,7 +110,7 @@ def editar_atleta(id):
         except sqlite3.IntegrityError as e :
                     if 'atletas.cpf_atleta' in str(e):
                         conexao.close()
-                        return render_template('editar_atleta.html',erro = "CPF já cadastrado!", dados = request.form, modalidades_marcadas = request.form.getlist('modalidades'), atleta_id = id)
+                        return render_template('editar_atleta.html',erro = "CPF já cadastrado!",campo_erro = 'cpf_atleta', dados = request.form, modalidades_marcadas = request.form.getlist('modalidades'), atleta_id = id)
                     raise
         
         
@@ -166,9 +170,11 @@ def novo_atleta():
         bolsa = 1 if request.form.get('bolsa') else 0
         equipe = 1 if request.form.get('equipe') else 0
         status = 'ativo'
-
         modalidades = request.form.getlist('modalidades')
 
+        if not modalidades:
+            conexao.close()
+            return render_template('novo_atleta.html', erro = "Escolha pelo menos uma modalidade!", dados=request.form, modalidades_marcadas = modalidades, campo_erro = 'modalidades')
         try:
             cursor.execute("""INSERT INTO atletas
                             (nome, data_nascimento, cpf_atleta, pai, mae, cpf_responsavel, endereco, whats, escola, categoria_id, bolsa, desconto, equipe, status)
@@ -177,7 +183,7 @@ def novo_atleta():
         except sqlite3.IntegrityError as e :
             if 'atletas.cpf_atleta' in str(e):
                 conexao.close()
-                return render_template('novo_atleta.html',erro = "CPF já cadastrado!", dados = request.form, modalidades_marcadas = request.form.getlist('modalidades'))
+                return render_template('novo_atleta.html',erro = "CPF já cadastrado!", campo_erro = 'cpf_atleta', dados = request.form, modalidades_marcadas = request.form.getlist('modalidades'))
             raise
          
         
