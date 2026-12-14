@@ -353,6 +353,9 @@
                     <td style="padding:.7rem 1.25rem; text-align:right;">
                         {% if p['status'] == 'pendente' %}
                         <form action="/pagamentos/{{ p['id'] }}/pagar" method="POST" style="display:inline;">
+                            <!-- Avisa à rota que o clique veio da ficha e de qual atleta -->
+                            <input type="hidden" name="origem" value="ficha">
+                            <input type="hidden" name="atleta_id" value="{{ atleta['id'] }}">
                             <button type="submit" style="padding:.3rem .8rem; background:#1a2332; color:#fff; border:none; border-radius:5px; font-size:.75rem; font-weight:600; cursor:pointer;">
                                 Marcar pago
                             </button>
