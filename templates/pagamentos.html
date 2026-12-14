@@ -414,6 +414,10 @@
                     <td style="text-align:right;">
                         {% if p['status'] == 'pendente' %}
                         <form action="/pagamentos/{{ p['id'] }}/pagar" method="POST" style="display:inline;">
+                            <!-- Filtro atual, para a lista voltar do mesmo jeito -->
+                            <input type="hidden" name="mes" value="{{ mes or '' }}">
+                            <input type="hidden" name="ano" value="{{ ano or '' }}">
+                            <input type="hidden" name="categoria_id" value="{{ categoria_id or '' }}">
                             <button type="submit" class="btn-pagar">Marcar pago</button>
                         </form>
                         {% endif %}

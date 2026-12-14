@@ -69,11 +69,13 @@ def marcar_pago(id):
     conexao = conectar()
     cursor = conexao.cursor()
     cursor.execute("UPDATE pagamentos SET status = 'pago' WHERE id = ?", (id,))
-
+    categoria_id = request.form.get('categoria_id')
+    mes = request.form.get('mes')
+    ano = request.form.get('ano')
     conexao.commit()
     conexao.close()
 
-    return redirect(url_for('pagamentos.listar_pagamentos'))
+    return redirect(url_for('pagamentos.listar_pagamentos', categoria_id = categoria_id, ano = ano, mes = mes))
 
 @pagamentos_bp.route('/pagamentos/gerar', methods = ['POST'])
 def gerar_cobranca():
